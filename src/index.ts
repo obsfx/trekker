@@ -15,6 +15,7 @@ import { listCommand } from '@/src/commands/list';
 import { readyCommand } from '@/src/commands/ready';
 import { configCommand } from '@/src/commands/config';
 import { serveCommand } from '@/src/commands/serve';
+import { TuiCompactCommand } from '@/src/commands/tui-compact';
 import { Output } from '@/src/utils/output';
 import pkg from '@/package.json';
 import type { ProgramOptions } from '@/src/types/options';
@@ -26,6 +27,10 @@ program
   .description('CLI-based issue tracker for coding agents')
   .version(pkg.version)
   .option('--toon', 'Output in TOON format')
+  .option('--tui-compact', 'Open a live compact view of in-progress and completed tasks')
+  .on('option:tui-compact', () => {
+    program.action(TuiCompactCommand.run);
+  })
   .hook('preAction', (thisCommand) => {
     const opts = thisCommand.opts<ProgramOptions>();
     if (opts.toon) {
