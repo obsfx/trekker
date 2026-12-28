@@ -243,6 +243,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/tui/glyphs.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', inlineAwaitRestriction, ...defaultExportRestrictions],
+    },
+  },
+  {
     files: ['ui/alternatives/**/*.{ts,tsx}'],
     rules: {
       'trekker/one-component-per-file': 'off',
