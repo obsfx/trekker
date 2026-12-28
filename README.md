@@ -85,6 +85,7 @@ trekker ready                # unblocked todo tasks, and what each one unblocks
 trekker search <query>       # full-text search over everything
 trekker list                 # epics, tasks, subtasks with filters and sorting
 trekker history              # every create, update, and delete
+trekker --tui-compact        # live terminal view of in-progress and completed tasks
 ```
 
 Run `trekker <command> --help` for flags. A few things worth knowing:
@@ -113,6 +114,22 @@ trekker serve --open   # also opens the browser
 - Built for large projects: columns and lists load 50 rows at a time, so a 10k-ticket project stays fast.
 
 It replaces the separate `@obsfx/trekker-dashboard` package. The UI ships inside the CLI as a single file, so there is nothing else to install.
+
+## Terminal view
+
+`trekker --tui-compact` shows the same activity without leaving the terminal: one compact list of every in-progress and completed task and subtask, in progress first, then the most recently updated.
+
+```text
+ trekker my-app                                   1 in progress  42 completed
+ ◐ TREK-43  Add rate limiting to the upload endpoint        P1  EPIC-4   2m
+ ✔ TREK-42  Fix token refresh race                          P0  EPIC-4  14m
+ ✔ TREK-41  Move session storage to SQLite                  P2  EPIC-3   3h
+ 1-3 of 43                                    j/k scroll  g/G ends  q quit
+```
+
+- It updates by itself when an agent changes something through the CLI.
+- Scroll with `j`/`k` or the arrow keys, page with space and `b`, jump with `g`/`G`, quit with `q`.
+- Piped or redirected, it prints one plain snapshot and exits. Set `NO_COLOR` to turn colors off.
 
 ## Data
 
