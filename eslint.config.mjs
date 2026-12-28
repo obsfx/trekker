@@ -243,6 +243,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['ui/hooks/use-board-column.ts', 'ui/hooks/use-row-virtualizer.ts'],
+    rules: {
+      'react-hooks/incompatible-library': 'off',
+    },
+  },
+  {
     files: ['src/tui/glyphs.ts'],
     rules: {
       'no-restricted-syntax': ['error', inlineAwaitRestriction, ...defaultExportRestrictions],
