@@ -21,14 +21,15 @@ export abstract class CompactFrame {
     const margin = TerminalText.spaces(MARGIN);
     const left = `${margin}${painter.paint('trekker', SGR.bold)} ${painter.paint(TerminalText.clean(view.project), SGR.dim)}`;
     const inProgress = painter.paint(String(view.counts.inProgress), SGR.yellow, SGR.bold);
+    const todo = painter.paint(String(view.counts.todo), SGR.bold);
     const completed = painter.paint(String(view.counts.completed), SGR.green, SGR.bold);
-    const right = `${inProgress} in progress  ${completed} completed${margin}`;
+    const right = `${inProgress} in progress  ${todo} todo  ${completed} completed${margin}`;
     return TerminalText.spread(left, right, view.columns);
   }
 
   static rows(view: FrameView, painter: Painter): string[] {
     if (view.items.length === 0) {
-      const empty = painter.paint('Nothing in progress or completed yet.', SGR.dim);
+      const empty = painter.paint('No todo, in-progress or completed tasks yet.', SGR.dim);
       return [`${TerminalText.spaces(MARGIN)}${empty}`];
     }
     const ages = view.items.map((item) => {
@@ -42,10 +43,9 @@ export abstract class CompactFrame {
 
   static footer(view: FrameView, painter: Painter): string {
     const margin = TerminalText.spaces(MARGIN);
-    const total = view.counts.inProgress + view.counts.completed;
     let range = '';
     if (view.items.length > 0) {
-      range = `${view.offset + 1}-${view.offset + view.items.length} of ${total}`;
+      range = `${view.offset + 1}-${view.offset + view.items.length} of ${view.counts.total}`;
     }
     return TerminalText.spread(
       `${margin}${painter.paint(range, SGR.dim)}`,
@@ -123,6 +123,7 @@ export abstract class CompactFrame {
 
 const ROW_STYLES: Record<WorkStatus, RowStyle> = {
   in_progress: { marker: STATUS_GLYPHS.in_progress, markerColor: SGR.yellow, title: [SGR.bold] },
+  todo: { marker: STATUS_GLYPHS.todo, markerColor: SGR.dim, title: [] },
   completed: { marker: STATUS_GLYPHS.completed, markerColor: SGR.green, title: [] },
 };
 

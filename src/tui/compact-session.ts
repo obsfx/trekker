@@ -107,7 +107,7 @@ export abstract class CompactSession {
       const minute = CompactSession.currentMinute();
       const capacity = CompactSession.capacity(screen);
       const counts = WorkLogService.countWork();
-      const lastOffset = Math.max(0, counts.inProgress + counts.completed - capacity);
+      const lastOffset = Math.max(0, counts.total - capacity);
       CompactSession.offset = Math.min(Math.max(0, CompactSession.offset), lastOffset);
       const view: FrameView = {
         project,

@@ -27,7 +27,7 @@ program
   .description('CLI-based issue tracker for coding agents')
   .version(pkg.version)
   .option('--toon', 'Output in TOON format')
-  .option('--tui-compact', 'Open a live compact view of in-progress and completed tasks')
+  .option('--tui-compact', 'Open a live compact view of in-progress, todo and completed tasks')
   .on('option:tui-compact', () => {
     program.action(TuiCompactCommand.run);
   })

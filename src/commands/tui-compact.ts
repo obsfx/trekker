@@ -29,7 +29,7 @@ export abstract class TuiCompactCommand {
     const view: FrameView = {
       project,
       counts,
-      items: WorkLogService.listWork(0, counts.inProgress + counts.completed),
+      items: WorkLogService.listWork(0, counts.total),
       offset: 0,
       columns: SNAPSHOT_COLUMNS,
       now: dayjs().toDate(),

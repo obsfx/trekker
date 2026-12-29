@@ -7,17 +7,14 @@ export abstract class WorkLogService {
     const rows = DbClient.requireSqliteInstance()
       .query<WorkCountRow, []>(
         `SELECT status, COUNT(*) AS total FROM tasks
-         WHERE status IN ('in_progress', 'completed')
+         WHERE status IN ('in_progress', 'todo', 'completed')
          GROUP BY status`
       )
       .all();
-    const counts: WorkCounts = { inProgress: 0, completed: 0 };
+    const counts: WorkCounts = { inProgress: 0, todo: 0, completed: 0, total: 0 };
     for (const row of rows) {
-      if (row.status === 'in_progress') {
-        counts.inProgress = row.total;
-      } else {
-        counts.completed = row.total;
-      }
+      counts[COUNT_FIELDS[row.status]] = row.total;
+      counts.total += row.total;
     }
     return counts;
   }
@@ -27,8 +24,12 @@ export abstract class WorkLogService {
       .query<WorkRow, [number, number]>(
         `SELECT id, title, status, priority, COALESCE(parent_task_id, epic_id) AS parent_id, updated_at
          FROM tasks
-         WHERE status IN ('in_progress', 'completed')
-         ORDER BY status = 'in_progress' DESC, updated_at DESC, id DESC
+         WHERE status IN ('in_progress', 'todo', 'completed')
+         ORDER BY
+           CASE status WHEN 'in_progress' THEN 0 WHEN 'todo' THEN 1 ELSE 2 END,
+           CASE WHEN status = 'todo' THEN priority END,
+           updated_at DESC,
+           id DESC
          LIMIT ? OFFSET ?`
       )
       .all(limit, offset);
@@ -45,12 +46,20 @@ export abstract class WorkLogService {
   }
 }
 
-export type WorkStatus = 'in_progress' | 'completed';
+export type WorkStatus = 'in_progress' | 'todo' | 'completed';
 
 export interface WorkCounts {
   inProgress: number;
+  todo: number;
   completed: number;
+  total: number;
 }
+
+const COUNT_FIELDS: Record<WorkStatus, 'inProgress' | 'todo' | 'completed'> = {
+  in_progress: 'inProgress',
+  todo: 'todo',
+  completed: 'completed',
+};
 
 export interface WorkItem {
   id: string;
